@@ -29,7 +29,18 @@ function unlockIcon() {
 }
 
 function coverArt(event) {
-  const heart = event.art === "monthsarry" ? '<div class="heart-shape"></div>' : "";
+  const heart = event.art === "monthsarry"
+    ? `<svg class="heart-shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="monthsary-heart-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff9ec7"></stop>
+            <stop offset="50%" stop-color="#d86ce6"></stop>
+            <stop offset="100%" stop-color="#6b3fa0"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M50 90C43 84 8 61 5 40 2 23 14 9 30 9c9 0 17 5 20 14 3-9 11-14 20-14 16 0 28 14 25 31-3 21-38 44-45 50Z" fill="url(#monthsary-heart-gradient)"></path>
+      </svg>`
+    : "";
   return `<div class="cover-art ${event.art}-art">${heart}<span class="cover-title">${event.artworkTitle}</span></div>`;
 }
 

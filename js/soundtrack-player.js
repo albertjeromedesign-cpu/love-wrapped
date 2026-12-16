@@ -258,6 +258,7 @@ export class SoundtrackExperience {
     this.root.classList.add("is-open");
     document.documentElement.classList.add("soundtrack-player-open");
     document.body.classList.add("soundtrack-player-open");
+    this.playMemoryVideo();
     requestAnimationFrame(() => this.root?.classList.add("is-visible"));
   }
 
@@ -312,6 +313,7 @@ export class SoundtrackExperience {
     this.root.classList.remove("is-final");
     this.syncPlaybackState();
     if (startPlayback) this.playCurrentTrack(revision, sourceChanged);
+    if (this.isOpen) this.playMemoryVideo();
   }
 
   playCurrentTrack(revision, sourceChanged) {
@@ -428,14 +430,39 @@ export class SoundtrackExperience {
   renderMemory(track) {
     this.releaseMemoryVideo();
     if (track.memoryVideo) {
-      this.storyMemory.innerHTML = `
-        <figure class="story-memory-video">
-          <video src="${escapeHtml(track.memoryVideo)}" controls playsinline preload="metadata" muted aria-label="Personal memory video"></video>
-          ${track.memoryCaption ? `<figcaption>${escapeHtml(track.memoryCaption)}</figcaption>` : ""}
-          <p class="story-memory-video-error" role="status" hidden></p>
-        </figure>
-      `;
-      const video = this.storyMemory.querySelector("video");
+      const figure = document.createElement("figure");
+      figure.className = "story-memory-video";
+      const video = document.createElement("video");
+      video.src = track.memoryVideo;
+      video.autoplay = true;
+      video.setAttribute("autoplay", "");
+      video.muted = true;
+      video.setAttribute("muted", "");
+      video.loop = true;
+      video.setAttribute("loop", "");
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.preload = "auto";
+      video.setAttribute("preload", "auto");
+      video.controls = false;
+      video.setAttribute("aria-label", "Personal memory video");
+      video.addEventListener("canplay", () => {
+        if (this.storyMemory.querySelector("video") === video) {
+          this.playMemoryVideo();
+        }
+      }, { once: true });
+      figure.append(video);
+      if (track.memoryCaption) {
+        const caption = document.createElement("figcaption");
+        caption.textContent = track.memoryCaption;
+        figure.append(caption);
+      }
+      const status = document.createElement("p");
+      status.className = "story-memory-video-error";
+      status.setAttribute("role", "status");
+      status.hidden = true;
+      figure.append(status);
+      this.storyMemory.replaceChildren(figure);
       video.addEventListener("error", () => {
         if (!video.isConnected) return;
         const error = video.error;
@@ -448,7 +475,6 @@ export class SoundtrackExperience {
             readyState: video.readyState,
           },
         );
-        const status = this.storyMemory.querySelector(".story-memory-video-error");
         status.textContent = "This memory video could not be loaded.";
         status.hidden = false;
       }, { once: true });
@@ -456,6 +482,30 @@ export class SoundtrackExperience {
       this.storyMemory.innerHTML = `<figure class="story-memory-photo"><img src="${escapeHtml(track.memoryImage)}" alt="${escapeHtml(track.memoryCaption || "A shared memory")}"><figcaption>${escapeHtml(track.memoryCaption)}</figcaption></figure>`;
     } else {
       this.storyMemory.innerHTML = `<div class="story-memory-placeholder"><span>OPTIONAL MEMORY PHOTO</span><small>Add a real shared photo in soundtrack-content.js</small></div>`;
+    }
+  }
+
+  async playMemoryVideo() {
+    const video = this.storyMemory?.querySelector("video");
+    if (!this.isOpen || !video || video.dataset.playAttempted) return;
+    if (video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+    video.dataset.playAttempted = "true";
+    if (!video.paused) return;
+    try {
+      await video.play();
+    } catch (error) {
+      if (
+        !video.isConnected ||
+        this.storyMemory.querySelector("video") !== video ||
+        !this.isOpen ||
+        error?.name === "AbortError"
+      ) {
+        return;
+      }
+      const status = this.storyMemory.querySelector(".story-memory-video-error");
+      status.textContent = "This memory video could not start automatically.";
+      status.hidden = false;
+      console.warn("[Love Wrapped] Personal memory video autoplay was blocked.", error);
     }
   }
 

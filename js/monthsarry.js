@@ -175,7 +175,7 @@ export class MonthsarryExperience {
           <span class="chapter-number">10 / 10</span>
           <p class="chapter-kicker">The ending</p>
           <h2 class="chapter-title">I'd choose you again.</h2>
-          <p class="chapter-copy">Happy Monthsarry, my love. Here's to more months, memories, and more us.</p>
+          <p class="chapter-copy">Happy Monthsary, my love. Here's to more months, memories, and more us.</p>
           <button class="home-button" type="button">Return to the collection</button>
         </div>
       </section>

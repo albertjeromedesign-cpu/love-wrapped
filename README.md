@@ -30,3 +30,17 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Monthsary development preview
+
+The Monthsary DEV preview button is enabled only when `VITE_ENABLE_DEV_PREVIEW` is exactly `true`. Local development sets this in `.env.development`. Missing values and all other values disable the button and its date-unlock bypass; the official event countdown and unlock date are unchanged.
+
+Configure this variable in Vercel under **Project Settings → Environment Variables**:
+
+| Environment | Value |
+| --- | --- |
+| Development | `true` |
+| Preview | `true` |
+| Production | `false` |
+
+These are public client-side values, not secrets. Vite replaces the flag at build time, so production builds with the variable set to `false` (or omitted) exclude the preview button and its bypass code. Redeploy after changing Vercel environment variables.
